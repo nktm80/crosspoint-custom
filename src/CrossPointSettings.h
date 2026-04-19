@@ -205,7 +205,6 @@ class CrossPointSettings {
   uint8_t tiltPageTurn = TILT_OFF;
   // Language setting (Language enum index, default 0 = EN)
   uint8_t language = 0;
-
   ~CrossPointSettings() = default;
 
   // Get singleton instance
