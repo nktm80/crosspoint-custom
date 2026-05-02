@@ -66,7 +66,9 @@ class Xtc {
   // Thumbnail support (for Continue Reading card)
   std::string getThumbBmpPath() const;
   std::string getThumbBmpPath(int height) const;
+  std::string getThumbBmpPath(int width, int height) const;
   bool generateThumbBmp(int height) const;
+  bool generateThumbBmp(int width, int height) const;
 
   // Page access
   uint32_t getPageCount() const;
@@ -82,6 +84,8 @@ class Xtc {
    * @return Number of bytes read
    */
   size_t loadPage(uint32_t pageIndex, uint8_t* buffer, size_t bufferSize) const;
+  size_t loadPageMsb(uint32_t pageIndex, uint8_t* buffer, size_t bufferSize) const;
+  size_t loadPageLsb(uint32_t pageIndex, uint8_t* buffer, size_t bufferSize) const;
 
   /**
    * Load page with streaming callback
