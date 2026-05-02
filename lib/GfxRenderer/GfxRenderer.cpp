@@ -1,5 +1,6 @@
 #include "GfxRenderer.h"
 
+#include <cmath>
 #include <EInkDisplay.h>
 #include <FontDecompressor.h>
 #include <HalGPIO.h>
@@ -479,6 +480,44 @@ void GfxRenderer::drawRoundedRect(const int x, const int y, const int width, con
   }
   if (roundBottomLeft) {
     drawArc(maxRadius, x + maxRadius, bottom - maxRadius, -1, 1, lineWidth, state);
+  }
+}
+
+void GfxRenderer::maskRoundedRectOutsideCorners(int x, int y, int width, int height, int radius, Color color) const {
+  if (width <= 0 || height <= 0) {
+    return;
+  }
+
+  const int maxRadius = std::min({radius, width / 2, height / 2});
+  if (maxRadius <= 0) {
+    fillRectDither(x, y, width, height, color);
+    return;
+  }
+
+  const int right = x + width - 1;
+  const int bottom = y + height - 1;
+
+  auto fillCorner = [&](int topY, int leftX, int rightX, int row, bool bottomCorner) {
+    const int yDist = maxRadius - 1 - row;
+    const int xDistMax = static_cast<int>(std::sqrt(static_cast<double>(maxRadius * maxRadius - yDist * yDist)));
+    const int maskWidth = maxRadius - xDistMax - 1;
+    if (maskWidth <= 0) {
+      return;
+    }
+
+    if (leftX >= 0) {
+      fillRectDither(leftX, topY + row, maskWidth, 1, color);
+    }
+    if (rightX >= 0) {
+      fillRectDither(rightX - maskWidth + 1, topY + row, maskWidth, 1, color);
+    }
+  };
+
+  for (int row = 0; row < maxRadius; ++row) {
+    fillCorner(y, x, right, row, false);
+  }
+  for (int row = 0; row < maxRadius; ++row) {
+    fillCorner(bottom - maxRadius + 1, x, right, row, true);
   }
 }
 
