@@ -720,6 +720,33 @@ void GfxRenderer::drawIcon(const uint8_t bitmap[], const int x, const int y, con
   display.drawImageTransparent(bitmap, y, getScreenWidth() - width - x, height, width);
 }
 
+void GfxRenderer::drawIconInverted(const uint8_t bitmap[], const int x, const int y, const int width, const int height) const {
+  if (!frameBuffer) {
+    return;
+  }
+
+  const uint16_t imageWidthBytes = width / 8;
+  const int destX = getScreenWidth() - width - x;
+
+  for (int row = 0; row < height; ++row) {
+    const int destY = y + row;
+    if (destY >= getScreenHeight()) {
+      break;
+    }
+
+    const size_t destOffset = static_cast<size_t>(destY) * panelWidthBytes + (destX / 8);
+    const size_t srcOffset = static_cast<size_t>(row) * imageWidthBytes;
+
+    for (uint16_t col = 0; col < imageWidthBytes; ++col) {
+      if ((destX / 8 + col) >= panelWidthBytes) {
+        break;
+      }
+      const uint8_t srcByte = bitmap[srcOffset + col];
+      frameBuffer[destOffset + col] |= static_cast<uint8_t>(~srcByte);
+    }
+  }
+}
+
 void GfxRenderer::drawBitmap(const Bitmap& bitmap, const int x, const int y, const int maxWidth, const int maxHeight,
                              const float cropX, const float cropY) const {
   if (fontCacheManager_ && fontCacheManager_->isScanning()) return;
